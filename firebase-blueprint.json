@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "TestResult": {
+      "title": "TestResult",
+      "description": "Nomzodning shaxsiy ma'lumotlari va 20 ta test javobi.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Nomzodning ism va familiyasi",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "telegram": {
+          "type": "string",
+          "description": "Kichik harfdagi Telegram username (@ bilan)",
+          "minLength": 6,
+          "maxLength": 33,
+          "pattern": "^@[a-z0-9_]{5,32}$"
+        },
+        "region": {
+          "type": "string",
+          "description": "O'zbekistonning 14 ta viloyatidan biri",
+          "minLength": 3,
+          "maxLength": 60,
+          "enum": [
+            "Toshkent shahri",
+            "Toshkent viloyati",
+            "Andijon viloyati",
+            "Buxoro viloyati",
+            "Farg'ona viloyati",
+            "Jizzax viloyati",
+            "Xorazm viloyati",
+            "Namangan viloyati",
+            "Navoiy viloyati",
+            "Qashqadaryo viloyati",
+            "Qoraqalpog'iston Respublikasi",
+            "Samarqand viloyati",
+            "Sirdaryo viloyati",
+            "Surxondaryo viloyati"
+          ]
+        },
+        "district": {
+          "type": "string",
+          "description": "Tuman yoki shahar nomi",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "answers": {
+          "type": "string",
+          "description": "20 ta javob harflari ketma-ketligi (masalan: ABDC...)",
+          "minLength": 20,
+          "maxLength": 20,
+          "pattern": "^[ABCD]{20}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server tomonidan qo'yiladigan yaratilgan vaqt"
+        }
+      },
+      "required": [
+        "name",
+        "telegram",
+        "region",
+        "district",
+        "answers",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/results/{resultId}": {
+      "schema": {
+        "$ref": "#/entities/TestResult"
+      },
+      "description": "Nomzodlar topshirgan test natijalari (hujjat ID = kichik harfdagi telegram username)."
+    }
+  }
+}

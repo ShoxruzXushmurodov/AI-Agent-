@@ -1,0 +1,6 @@
+{
+  "name": "AgentCraft — Nomzodlar testi",
+  "description": "AgentCraft jamoasiga qo'shilish uchun 20 savollik baholash testi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

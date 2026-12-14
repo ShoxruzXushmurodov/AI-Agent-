@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'pirnazarovshoxruz567@gmail.com';
+    }
+
+    function isValidTelegramId(id) {
+      return id is string
+        && id.size() >= 6
+        && id.size() <= 33
+        && id.matches('^@[a-z0-9_]{5,32}$');
+    }
+
+    function isValidRegion(region) {
+      return region is string
+        && region.size() >= 3
+        && region.size() <= 60
+        && region in [
+          'Toshkent shahri',
+          'Toshkent viloyati',
+          'Andijon viloyati',
+          'Buxoro viloyati',
+          'Farg\'ona viloyati',
+          'Jizzax viloyati',
+          'Xorazm viloyati',
+          'Namangan viloyati',
+          'Navoiy viloyati',
+          'Qashqadaryo viloyati',
+          'Qoraqalpog\'iston Respublikasi',
+          'Samarqand viloyati',
+          'Sirdaryo viloyati',
+          'Surxondaryo viloyati'
+        ];
+    }
+
+    function isValidResult(data, resultId) {
+      return data.keys().hasAll(['name', 'telegram', 'region', 'district', 'answers', 'createdAt'])
+        && data.keys().hasOnly(['name', 'telegram', 'region', 'district', 'answers', 'createdAt'])
+        && data.name is string
+        && data.name.size() >= 3
+        && data.name.size() <= 100
+        && isValidTelegramId(data.telegram)
+        && data.telegram == resultId
+        && isValidRegion(data.region)
+        && data.district is string
+        && data.district.size() >= 2
+        && data.district.size() <= 80
+        && data.answers is string
+        && data.answers.size() == 20
+        && data.answers.matches('^[ABCD]{20}$')
+        && data.createdAt == request.time;
+    }
+
+    match /results/{resultId} {
+      allow create: if isValidTelegramId(resultId) && isValidResult(incoming(), resultId);
+      allow get, list: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}
